@@ -1,27 +1,22 @@
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
 import Slider from "@/components/Slider";
 import { Arrow, Rich } from "@/components/Rich";
-import { projects, site, slidePath } from "@/lib/data";
+import { getContent, projectPath, workPath, type Locale } from "@/lib/i18n";
+import LangSwitch from "./LangSwitch";
 
-export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
+export function projectMeta(locale: Locale, slug: string) {
+  const { projects } = getContent(locale);
   const p = projects.find((x) => x.slug === slug);
   if (!p) return {};
   return {
-    title: `${p.nav.name} | 고백빈 포트폴리오`,
+    title: locale === "en" ? `${p.nav.name} | Baekbin Ko Portfolio` : `${p.nav.name} | 고백빈 포트폴리오`,
     description: p.sub,
   };
 }
 
-export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+export default function ProjectDetail({ locale, slug }: { locale: Locale; slug: string }) {
+  const { projects, site, t } = getContent(locale);
   const i = projects.findIndex((x) => x.slug === slug);
-  if (i < 0) notFound();
+  if (i < 0) return null;
   const p = projects[i];
   const prev = projects[i - 1];
   const next = projects[i + 1];
@@ -30,9 +25,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     <>
       <div className="tint">
         <div className="wrap wrap-d detail-head">
-          <a href="/#work" className="back-pill">
-            <Arrow dir="left" size={14} /> 대표 프로젝트 목록
-          </a>
+          <div className="detail-top">
+            <a href={workPath(locale)} className="back-pill">
+              <Arrow dir="left" size={14} /> {t.backToWork}
+            </a>
+            <LangSwitch locale={locale} ko={projectPath("ko", p.slug)} en={projectPath("en", p.slug)} label={t.langLabel} />
+          </div>
           <p className="eyebrow">{p.eyebrow}</p>
           <h1>
             {p.headline.map((l) => (
@@ -53,22 +51,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </div>
       </div>
 
-      <section className="band" style={{ background: p.bandColor }} aria-label="기획서">
+      <section className="band" style={{ background: p.bandColor }} aria-label={t.deck}>
         <div className="band-inner">
-          <Slider slug={p.slug} count={p.slideCount} title={p.nav.name} />
+          <Slider slug={p.slug} count={p.slideCount} title={p.nav.name} locale={locale} />
         </div>
       </section>
 
       <div className="wrap wrap-d">
         <section className="dsec dsec-summary">
-          <h2 className="dsec-title">요약</h2>
+          <h2 className="dsec-title">{t.summary}</h2>
           <p className="dsec-body summary">{p.summary}</p>
         </section>
 
         <section className="dsec">
           <div className="dsec-head">
             <span className="num-sm">01</span>
-            <h2 className="dsec-title">배경</h2>
+            <h2 className="dsec-title">{t.background}</h2>
           </div>
           <div className="dsec-body">
             <p className="bg-lead">{p.background.lead}</p>
@@ -82,7 +80,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <div className="dsec dsec-flush">
             <div className="dsec-head">
               <span className="num-sm">02</span>
-              <h2 className="dsec-title">실행</h2>
+              <h2 className="dsec-title">{t.execution}</h2>
             </div>
             <ol className="dsec-body exec">
               {p.execution.map((e, k) => (
@@ -133,7 +131,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <section className="dsec">
           <div className="dsec-head">
             <span className="num-sm">03</span>
-            <h2 className="dsec-title">결과</h2>
+            <h2 className="dsec-title">{t.results}</h2>
           </div>
           <ul className="dsec-body results">
             {p.results.map((r) => (
@@ -149,7 +147,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <div className="wrap wrap-d dsec dsec-flush">
           <div className="dsec-head">
             <span className="num-sm">04</span>
-            <h2 className="dsec-title">배운 점</h2>
+            <h2 className="dsec-title">{t.lessons}</h2>
           </div>
           <ul className="dsec-body lessons">
             {p.lessons.map((l) => (
@@ -163,12 +161,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       </section>
 
       <div className="wrap wrap-d">
-        <nav className="pn" aria-label="다른 프로젝트">
+        <nav className="pn" aria-label={t.otherProjects}>
           <div className="pn-col">
             {prev && (
-              <a href={`/projects/${prev.slug}`} className="pn-link">
+              <a href={projectPath(locale, prev.slug)} className="pn-link">
                 <span className="pn-dir">
-                  <Arrow dir="left" size={14} /> 이전 프로젝트
+                  <Arrow dir="left" size={14} /> {t.prev}
                 </span>
                 <strong>{prev.nav.name}</strong>
                 <span>{prev.nav.desc}</span>
@@ -177,9 +175,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
           <div className="pn-col pn-right">
             {next && (
-              <a href={`/projects/${next.slug}`} className="pn-link">
+              <a href={projectPath(locale, next.slug)} className="pn-link">
                 <span className="pn-dir">
-                  다음 프로젝트 <Arrow size={14} />
+                  {t.next} <Arrow size={14} />
                 </span>
                 <strong>{next.nav.name}</strong>
                 <span>{next.nav.desc}</span>
@@ -187,19 +185,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             )}
           </div>
         </nav>
-        <a href="/#work" className="all-link">
-          전체 프로젝트 목록 <Arrow size={14} />
+        <a href={workPath(locale)} className="all-link">
+          {t.all} <Arrow size={14} />
         </a>
       </div>
 
       <footer className="detail-foot">
         <div className="wrap wrap-d">
           <span>{site.name}</span>
-          <span>서비스 기획 · PM</span>
+          <span>{t.footRole}</span>
         </div>
       </footer>
     </>
   );
 }
-
-export const dynamicParams = false;

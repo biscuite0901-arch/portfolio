@@ -28,7 +28,9 @@
       index = ((n % count) + count) % count;
       var src = thumbs[index].getAttribute("data-full");
       img.src = src;
-      img.alt = title + " 기획서 " + (index + 1) + "번째 장";
+      img.alt = document.documentElement.lang === "en"
+        ? title + " project deck, slide " + (index + 1)
+        : title + " 기획서 " + (index + 1) + "번째 장";
       img.classList.remove("is-in"); void img.offsetWidth; img.classList.add("is-in");
       boxImg.src = src;
       boxImg.alt = img.alt;

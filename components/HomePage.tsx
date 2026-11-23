@@ -1,9 +1,12 @@
 import { Arrow, Rich } from "@/components/Rich";
-import { hero, howIWork, profile, projects, recognition, site, skills, slidePath } from "@/lib/data";
+import { slidePath } from "@/lib/data";
+import { getContent, homePath, projectPath, type Locale } from "@/lib/i18n";
+import LangSwitch from "./LangSwitch";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export default function Home() {
+export default function HomePage({ locale }: { locale: Locale }) {
+  const { site, hero, profile, skills, howIWork, recognition, projects, t } = getContent(locale);
   const featured = projects.filter((p) => p.featured);
   const more = projects.filter((p) => !p.featured);
 
@@ -13,12 +16,15 @@ export default function Home() {
         <div className="wrap">
           <header className="topbar">
             <span>{site.tagline}</span>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <div className="topbar-right">
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+              <LangSwitch locale={locale} ko={homePath("ko")} en={homePath("en")} label={t.langLabel} />
+            </div>
           </header>
 
-          <section className="hero" aria-label="소개">
+          <section className="hero" aria-label={t.intro}>
             <div className="hero-photo">
-              <img src="/profile.webp" alt="고백빈 프로필 사진" width={800} height={1000} />
+              <img src="/profile.webp" alt={t.photoAlt} width={800} height={1000} />
             </div>
             <div className="hero-text">
               <h1>
@@ -121,11 +127,11 @@ export default function Home() {
       <div className="wrap">
         <section className="section" id="work">
           <h2 className="display">Selected work.</h2>
-          <p className="lead-muted">데이터를 이용한 대표 프로젝트입니다. 판단의 근거는 각 프로젝트 페이지에 정리했습니다.</p>
+          <p className="lead-muted">{t.workLead}</p>
           <div className="works">
             {featured.map((p, i) => (
               <article key={p.slug} className="work">
-                <a href={`/projects/${p.slug}`} className="work-thumb" aria-label={`${p.card.title} 자세히 보기`}>
+                <a href={projectPath(locale, p.slug)} className="work-thumb" aria-label={t.detailsOf(p.card.title)}>
                   <img src={slidePath(p.slug, 1)} alt="" width={1920} height={1080} loading={i ? "lazy" : "eager"} />
                 </a>
                 <div className="work-body">
@@ -139,12 +145,12 @@ export default function Home() {
                   <dl className="work-facts">
                     {p.card.judge && (
                       <div>
-                        <dt>판단</dt>
+                        <dt>{t.judge}</dt>
                         <dd>{p.card.judge}</dd>
                       </div>
                     )}
                     <div>
-                      <dt>역할</dt>
+                      <dt>{t.role}</dt>
                       <dd>{p.card.role}</dd>
                     </div>
                   </dl>
@@ -161,8 +167,8 @@ export default function Home() {
                       </li>
                     ))}
                   </ul>
-                  <a href={`/projects/${p.slug}`} className="btn-pill">
-                    자세히 보기 <Arrow size={14} />
+                  <a href={projectPath(locale, p.slug)} className="btn-pill">
+                    {t.details} <Arrow size={14} />
                   </a>
                 </div>
               </article>
@@ -177,11 +183,11 @@ export default function Home() {
               <br />
               work.
             </h2>
-            <p className="lead-muted">대표 프로젝트 외의 기획 경험입니다.</p>
+            <p className="lead-muted">{t.moreLead}</p>
           </div>
           <div className="split-body rule-top">
             {more.map((p) => (
-              <a key={p.slug} href={`/projects/${p.slug}`} className="more-row">
+              <a key={p.slug} href={projectPath(locale, p.slug)} className="more-row">
                 <img src={slidePath(p.slug, 1, true)} alt="" width={240} height={135} loading="lazy" />
                 <div>
                   <span className="more-date">{p.card.moreDate}</span>
@@ -222,7 +228,7 @@ export default function Home() {
       <footer className="contact" id="contact">
         <div className="wrap">
           <h2 className="display">Contact.</h2>
-          <p className="contact-lead">채용 · 협업 관련 연락은 이메일로 부탁드립니다.</p>
+          <p className="contact-lead">{t.contactLead}</p>
           <a className="contact-mail" href={`mailto:${site.email}`}>
             {site.email}
           </a>

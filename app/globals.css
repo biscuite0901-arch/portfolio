@@ -59,6 +59,15 @@ strong { font-weight: 700; }
   padding: 56px 0 22px; border-bottom: 1px solid var(--line-2);
   font-size: 14px; font-weight: 500; color: var(--ink);
 }
+.topbar-right { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.lang {
+  display: inline-flex; padding: 3px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff;
+  font-family: var(--display); font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; line-height: 1;
+}
+.lang a { padding: 6px 11px; border-radius: 999px; color: var(--muted); }
+.lang a:hover { color: var(--ink); }
+.lang a[aria-current] { background: var(--ink); color: #fff; }
+.detail-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .hero {
   display: grid; grid-template-columns: minmax(0, 318px) minmax(0, 1fr);
   gap: clamp(32px, 4vw, 50px); align-items: start;
@@ -387,3 +396,11 @@ strong { font-weight: 700; }
 .to-top.is-shown { opacity: 1; visibility: visible; transform: none; }
 .to-top:hover { background: var(--ink); }
 @media (max-width: 680px) { .to-top { width: 44px; height: 44px; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
+
+/* ---------- English: longer words need a little more room ---------- */
+html[lang="en"] .hero h1 { font-size: clamp(28px, 2.9vw, 40px); }
+html[lang="en"] .work-facts dt { flex-basis: 66px; }
+@media (min-width: 681px) {
+  html[lang="en"] .kp li { grid-template-columns: 150px 28px minmax(0, 1fr); }
+  html[lang="en"] .kp-note { grid-column: 3; text-align: left; padding-left: 0; margin-top: 2px; }
+}
