@@ -36,7 +36,7 @@ export const profile: ProfileRow[] = [
     label: "학력",
     title: "동덕여자대학교",
     // 학점을 넣으려면 아래 배열에 "3.9 / 4.5 · 졸업" 같은 줄을 추가하세요.
-    lines: ["경영학과 / 데이터사이언스학과 (복수전공)"],
+    lines: ["경영학과 / 데이터사이언스학과 (복수전공)", "3.95 / 4.5"],
     date: "2022.03 ~ 2027.02",
   },
   {
@@ -47,8 +47,7 @@ export const profile: ProfileRow[] = [
   },
   { label: "자격증", title: "컴퓨터 활용 능력 1급", lines: ["대한상공회의소"], date: "2023.12" },
   { title: "데이터 분석 준전문가 (ADsP)", lines: ["한국데이터산업진흥원"], date: "2024.03" },
-  // 성적이 나오면 title을 "TOEIC Speaking IM3"처럼, date를 취득일로 바꾸세요.
-  { title: "TOEIC Speaking", lines: ["YBM"], date: "" },
+  { title: "TOEIC Speaking AL", lines: ["YBM"], date: "2026.12" },
 ];
 
 export const skills = {
